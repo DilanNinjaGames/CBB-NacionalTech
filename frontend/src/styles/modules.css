@@ -1,0 +1,484 @@
+/*
+ * Estilos de los módulos añadidos con el backend: inicio de sesión, usuarios
+ * y módulo IA. Usan la paleta y la tipografía del diseño de Figma.
+ */
+
+/* ---------- Inicio de sesión ---------- */
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  background: #fbf7f0;
+}
+.login-brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px 48px;
+  background: radial-gradient(circle at 80% 85%, #8a3a29 0%, #672d22 45%, #3e1b14 100%);
+  color: #f5ebdd;
+}
+.login-brand-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.login-brand-top .brand-mark {
+  border-color: #f5ebdd;
+  color: #f5ebdd;
+}
+.login-brand-top strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  letter-spacing: 1.2px;
+}
+.login-brand-top strong span {
+  font-family: Inter, sans-serif;
+  font-size: 8px;
+  vertical-align: top;
+  margin-left: 2px;
+}
+.login-brand-top small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2.4px;
+  color: #e2c9a6;
+}
+.login-food {
+  position: absolute;
+  top: 120px;
+  right: -120px;
+  width: min(440px, 62%);
+  border-radius: 50%;
+  box-shadow: 0 30px 60px #00000055;
+  opacity: 0.9;
+}
+.login-brand-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  margin-top: auto;
+  margin-bottom: 28px;
+}
+.login-brand-copy h1 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  line-height: 1.15;
+  font-weight: 400;
+  color: #f8efe2;
+  margin-bottom: 14px;
+}
+.login-brand-copy p {
+  color: #e9d6bd;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.login-origin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #e2c9a6;
+}
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+}
+.login-card h2 {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  color: #3d2418;
+  margin: 10px 0 6px;
+}
+.login-card > .muted {
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+.login-card .field-label {
+  margin-top: 14px;
+}
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e3d9cc;
+  border-radius: 6px;
+  background: #fffefa;
+  padding: 0 6px 0 12px;
+  color: #a08a6d;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.login-input:focus-within {
+  border-color: #a9442d;
+  box-shadow: 0 0 0 3px #a9442d1f;
+}
+.login-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 13px 0;
+  font-size: 13px;
+  color: #4a3527;
+}
+.login-submit {
+  margin-top: 24px;
+  padding: 13px;
+}
+.login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 6px;
+  background: #fbe9e3;
+  border: 1px solid #f0c9bb;
+  color: #8a3423;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.login-card .login-alert {
+  margin-bottom: 4px;
+}
+.login-alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+@media (max-width: 860px) {
+  .login-screen {
+    grid-template-columns: 1fr;
+  }
+  .login-brand {
+    min-height: 220px;
+    padding: 28px;
+  }
+  .login-brand-copy h1 {
+    font-size: 26px;
+  }
+  .login-food {
+    top: auto;
+    width: 200px;
+    right: -50px;
+    bottom: -50px;
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Barra superior y sesión ---------- */
+.session-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #6f5a45;
+}
+.session-chip b,
+.session-chip small {
+  display: block;
+  line-height: 1.25;
+}
+.session-chip small {
+  color: #a08a6d;
+  font-size: 9px;
+}
+.live-status.offline {
+  color: #a9442d;
+}
+.live-status.offline i {
+  background: #a9442d;
+}
+.user-profile small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Formularios ---------- */
+.customer-fields {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.customer-fields .field-label {
+  display: block;
+}
+.field-error {
+  display: block;
+  color: #a9442d;
+  font-size: 10px;
+  margin: 4px 0 8px;
+}
+.input[aria-invalid="true"] {
+  border-color: #a9442d;
+}
+.form-stack .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checkbox-row input {
+  accent-color: #a9442d;
+}
+
+/* ---------- Usuarios ---------- */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.role-grid > div {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  background: #fffefa;
+  border: 1px solid #e8e2da;
+  border-radius: 8px;
+  color: #a9442d;
+}
+.role-grid > div > svg {
+  flex-shrink: 0;
+}
+.role-grid span {
+  color: #7a6552;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.role-grid b {
+  display: block;
+  color: #3d2418;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.inactive-row td {
+  color: #a8998a;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* ---------- Módulo IA ---------- */
+.risk-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.risk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  padding: 16px;
+  background: #fffefa;
+  border: 1px solid #e8e2da;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.risk-card:hover,
+.risk-card.selected {
+  border-color: #a9442d;
+  box-shadow: 0 0 0 3px #a9442d14;
+}
+.risk-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #3d2418;
+}
+.risk-card strong {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  color: #672d22;
+  line-height: 1;
+}
+.risk-card small {
+  font-size: 10px;
+  color: #a08a6d;
+}
+.risk-card-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.analysis-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 22px;
+  align-items: start;
+}
+.risk-filters {
+  display: flex;
+  gap: 8px;
+}
+.risk-filters .input {
+  width: auto;
+  padding: 8px 10px;
+}
+.risk-table td {
+  vertical-align: top;
+}
+.risk-text {
+  min-width: 190px;
+  max-width: 260px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 170px;
+  font-size: 10px;
+}
+.evidence-list li + li {
+  margin-top: 4px;
+}
+.evidence-list span {
+  color: #a08a6d;
+}
+.review-select {
+  min-width: 120px;
+  padding: 7px 8px;
+}
+.risk-detail-row td {
+  background: #fbf6ee;
+}
+.risk-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding: 8px 4px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5d4a3a;
+}
+.risk-detail h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ab8b5d;
+  margin: 0 0 8px;
+}
+.risk-detail p + h4 {
+  margin-top: 16px;
+}
+.risk-detail dl {
+  margin: 0;
+}
+.risk-detail dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  border-bottom: 1px dashed #eadfcd;
+}
+.risk-detail dt {
+  color: #8c7660;
+}
+.risk-detail dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.risk-detail ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.assistant-slot h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  margin: 8px 0 14px;
+}
+.assistant-placeholder {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed #d8c7ae;
+  border-radius: 8px;
+  background: #fbf6ee;
+  color: #8c6a3c;
+}
+.assistant-placeholder > svg {
+  flex-shrink: 0;
+}
+.assistant-placeholder b {
+  display: block;
+  color: #3d2418;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.assistant-placeholder p {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #7a6552;
+}
+.assistant-context {
+  margin: 14px 0 0;
+  font-size: 10px;
+}
+.assistant-context div {
+  padding: 8px 0;
+  border-bottom: 1px solid #efe7db;
+}
+.assistant-context dt {
+  color: #a08a6d;
+}
+.assistant-context dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: #3d2418;
+}
+
+@media (max-width: 1200px) {
+  .analysis-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1020px) {
+  .risk-summary,
+  .role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .risk-detail {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 580px) {
+  .risk-summary,
+  .role-grid,
+  .customer-fields {
+    grid-template-columns: 1fr;
+  }
+  .risk-filters {
+    flex-direction: column;
+  }
+}

@@ -1,6 +1,5 @@
 /**
- * Estado de interfaz (modales, avisos y progreso de la demo).
- * Separado del estado de negocio para que este último pueda venir de la API.
+ * Estado de interfaz (modales y avisos), separado del estado de negocio.
  */
 import {
   createContext,
@@ -13,9 +12,10 @@ import {
 } from "react";
 
 export type ModalState =
-  | { name: "demo" | "help" | "role" | "alerts" | "period" | "movement" }
+  | { name: "help" | "alerts" | "period" | "movement" }
   | { name: "recipe"; productId: string }
-  | { name: "purchaseCost"; ingredientId: string };
+  | { name: "purchaseCost"; ingredientId: string }
+  | { name: "supplier"; supplierId: string | null };
 
 export type ToastTone = "success" | "error";
 
@@ -26,9 +26,6 @@ interface UiContextValue {
   toast: { text: string; tone: ToastTone } | null;
   notify: (text: string, tone?: ToastTone) => void;
   dismissToast: () => void;
-  /** -1 = demo sin iniciar; 0..N = paso actual del guion. */
-  demoStep: number;
-  setDemoStep: (step: number) => void;
 }
 
 const UiContext = createContext<UiContextValue | null>(null);
@@ -36,7 +33,6 @@ const UiContext = createContext<UiContextValue | null>(null);
 export function UiProvider({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState<ModalState | null>(null);
   const [toast, setToast] = useState<UiContextValue["toast"]>(null);
-  const [demoStep, setDemoStep] = useState(-1);
   const timer = useRef<number | undefined>(undefined);
 
   const notify = useCallback((text: string, tone: ToastTone = "success") => {
@@ -53,10 +49,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
       toast,
       notify,
       dismissToast: () => setToast(null),
-      demoStep,
-      setDemoStep,
     }),
-    [modal, toast, notify, demoStep],
+    [modal, toast, notify],
   );
 
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;

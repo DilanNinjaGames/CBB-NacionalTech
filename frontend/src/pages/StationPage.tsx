@@ -8,10 +8,11 @@ import {
   Flame,
   GlassWater,
   Package,
+  RotateCcw,
 } from "lucide-react";
+import { useCurrentUser } from "@/auth/AuthContext";
 import { Badge } from "@/components/ui/Badge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { categoryOf, orderConsumption, orderQty } from "@/domain/calculations";
 import { destinationLabel, timeOf } from "@/domain/format";
 import {
   advanceActionLabel,
@@ -20,11 +21,11 @@ import {
   TICKET_FLOW,
   ticketStatusLabel,
 } from "@/domain/orderStatus";
-import { PACKAGING_ID } from "@/data/mockData";
 import { useNavigation } from "@/router/NavigationContext";
+import { canAccess } from "@/router/routes";
 import { useApp } from "@/store/AppStore";
 import { useUi } from "@/store/UiStore";
-import type { Order, Station, TicketStatus } from "@/types/domain";
+import type { Station, Ticket, TicketStatus } from "@/types/domain";
 
 const copy: Record<Station, { title: string; label: string; other: Station }> = {
   cocina: { title: "La tradición se prepara aquí.", label: "Cocina", other: "barra" },
@@ -34,38 +35,36 @@ const copy: Record<Station, { title: string; label: string; other: Station }> = 
 /**
  * Tablero de comandas compartido por Cocina y Barra.
  * Flujo: Pendiente → En preparación → Listo (completado, sin retroceso).
+ * Las comandas llegan desde el backend y se actualizan automáticamente.
  */
 export function StationPage({ station }: { station: Station }) {
+  const user = useCurrentUser();
   const { state, actions } = useApp();
   const { navigate } = useNavigation();
   const { notify } = useUi();
-  const [busy, setBusy] = useState<number | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const { label, title, other } = copy[station];
-  const category = categoryOf(station);
-  const stationProducts = state.products.filter((p) => p.category === category);
+  const tickets = state.tickets[station];
 
   const ticketsIn = (status: TicketStatus) => {
-    const list = state.orders.filter((o) => o.tickets[station]?.status === status);
+    const list = tickets.filter((t) => t.status === status);
     // Completadas: las más recientes primero. Activas: por orden de llegada.
     return status === "listo"
-      ? [...list].sort((a, b) =>
-          b.tickets[station]!.updatedAt.localeCompare(a.tickets[station]!.updatedAt),
-        )
+      ? [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       : list;
   };
 
-  async function advance(order: Order) {
-    const current = order.tickets[station]!.status;
-    const next = nextTicketStatus(current);
+  async function advance(ticket: Ticket) {
+    const next = nextTicketStatus(ticket.status);
     if (!next) return; // Las comandas listas no cambian de estado.
-    setBusy(order.id);
-    const updated = await actions.advanceTicket(order.id, station);
+    setBusy(ticket.orderId);
+    const updated = await actions.advanceTicket(ticket.orderId, station);
     setBusy(null);
     if (updated)
       notify(
         next === "listo"
-          ? `Comanda #${order.id} completada · lista para entregar.`
-          : `Comanda #${order.id}: ${ticketStatusLabel[next]}.`,
+          ? `Comanda #${ticket.orderId} completada · lista para entregar.`
+          : `Comanda #${ticket.orderId}: ${ticketStatusLabel[next]}.`,
       );
   }
 
@@ -76,14 +75,20 @@ export function StationPage({ station }: { station: Station }) {
         subtitle={`Comandas de ${label.toLowerCase()} · avanza cada comanda hasta dejarla lista.`}
         actions={
           <>
-            <Badge tone="green">
+            <Badge tone={state.online ? "green" : "red"}>
               <i className="dot" />
-              Actualización local en vivo
+              {state.online ? "Actualización automática" : "Sin conexión"}
             </Badge>
-            <button className="btn secondary" onClick={() => navigate(other)}>
-              {station === "cocina" ? <GlassWater size={17} /> : <ChefHat size={17} />}
-              Ver {copy[other].label}
+            <button className="btn secondary" onClick={() => void actions.refreshLive()}>
+              <RotateCcw size={16} />
+              Actualizar
             </button>
+            {canAccess(other, user.role) && (
+              <button className="btn secondary" onClick={() => navigate(other)}>
+                {station === "cocina" ? <GlassWater size={17} /> : <ChefHat size={17} />}
+                Ver {copy[other].label}
+              </button>
+            )}
           </>
         }
       />
@@ -111,47 +116,44 @@ export function StationPage({ station }: { station: Station }) {
                 {done ? "Listo · Completado" : ticketStatusLabel[status]}
                 <em>{list.length}</em>
               </h3>
-              {list.map((o) => {
-                const ticket = o.tickets[station]!;
+              {list.map((t) => {
                 const action = advanceActionLabel[status];
                 return (
-                  <article className={`kds-ticket ${done ? "completed" : ""}`} key={o.id}>
+                  <article className={`kds-ticket ${done ? "completed" : ""}`} key={t.orderId}>
                     <div className="ticket-top">
-                      <b>#{o.id}</b>
-                      <Badge tone="cream">{destinationLabel(o.mode, o.table)}</Badge>
+                      <b>#{t.orderId}</b>
+                      <Badge tone="cream">{destinationLabel(t.mode, t.table)}</Badge>
                     </div>
                     <div className="ticket-time">
                       <Clock3 size={14} />
-                      Recibido {timeOf(o.createdAt)}
-                      <span>{label}</span>
+                      Recibido {timeOf(t.createdAt)}
+                      <span>{t.customerName !== "S/N" ? t.customerName : label}</span>
                     </div>
                     <div className="ticket-lines">
-                      {stationProducts
-                        .filter((p) => orderQty(o, p.id))
-                        .map((p) => (
-                          <div key={p.id}>
-                            <span>{orderQty(o, p.id)}×</span>
-                            <b>{p.name}</b>
-                          </div>
-                        ))}
+                      {t.lines.map((l) => (
+                        <div key={l.productId}>
+                          <span>{l.quantity}×</span>
+                          <b>{l.productName}</b>
+                        </div>
+                      ))}
                     </div>
-                    {o.mode === "para_llevar" && station === "cocina" && (
+                    {t.packagingUnits > 0 && (
                       <div className="ticket-note">
                         <Package size={14} />
-                        {orderConsumption(o, state.products)[PACKAGING_ID] || 0} platos en envase
+                        {t.packagingUnits} platos en envase
                       </div>
                     )}
                     {done ? (
                       <div className="ticket-done" role="status">
                         <CircleCheck size={16} />
-                        Completado · {timeOf(ticket.updatedAt)}
+                        Completado · {timeOf(t.updatedAt)}
                       </div>
                     ) : (
                       action && (
                         <button
                           className="btn primary full"
-                          disabled={busy === o.id}
-                          onClick={() => advance(o)}
+                          disabled={busy === t.orderId}
+                          onClick={() => advance(t)}
                         >
                           {status === "pendiente" ? <Flame size={16} /> : <CheckCheck size={16} />}
                           {action}
@@ -164,7 +166,9 @@ export function StationPage({ station }: { station: Station }) {
               {!list.length && (
                 <div className="kds-empty">
                   <Check size={23} />
-                  <p>{done ? "Aún no hay comandas completadas" : "Sin comandas en este estado"}</p>
+                  <p>
+                    {done ? "Aún no hay comandas completadas hoy" : "Sin comandas en este estado"}
+                  </p>
                 </div>
               )}
             </section>

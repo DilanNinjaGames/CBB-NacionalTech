@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { costOf, marginOf } from "@/domain/calculations";
+import { marginOf } from "@/domain/calculations";
 import { money, percent, quantity } from "@/domain/format";
 import { useApp } from "@/store/AppStore";
 import { useUi } from "@/store/UiStore";
@@ -14,10 +14,10 @@ export function RecipeModal({ productId }: { productId: string }) {
   const [saving, setSaving] = useState(false);
   if (!product) return null;
 
-  const cost = costOf(product, state.ingredients);
+  const cost = product.currentCost;
   const price = Number(newPrice);
   const valid = Number.isFinite(price) && price > 0;
-  const admin = state.role === "Administrador";
+  const admin = state.role === "ADMIN";
 
   return (
     <Modal title={product.name} onClose={closeModal} wide>

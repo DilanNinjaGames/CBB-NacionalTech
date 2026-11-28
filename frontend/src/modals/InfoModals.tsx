@@ -1,18 +1,16 @@
 /** Modales informativos y de navegación (sin lógica de negocio). */
-import { ArrowRight, CalendarDays, Check, Info, TriangleAlert } from "lucide-react";
+import { ArrowRight, CalendarDays, Info, TriangleAlert } from "lucide-react";
+import { useCurrentUser } from "@/auth/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { quantity } from "@/domain/format";
-import { useChangeRole } from "@/hooks/useChangeRole";
 import { useNavigation } from "@/router/NavigationContext";
-import { canAccess } from "@/router/routes";
-import { useApp } from "@/store/AppStore";
-import { ROLES } from "@/store/roles";
+import { canAccess, roleLabel } from "@/router/routes";
 import { useMetrics } from "@/store/selectors";
 import { useUi } from "@/store/UiStore";
 
 export function AlertsModal() {
-  const { state } = useApp();
+  const user = useCurrentUser();
   const { closeModal } = useUi();
   const { navigate } = useNavigation();
   const { alerts } = useMetrics();
@@ -34,9 +32,9 @@ export function AlertsModal() {
             </div>
           ))
         ) : (
-          <EmptyState text="No hay insumos por debajo del mínimo." />
+          <EmptyState text="No hay alertas de stock activas." />
         )}
-        {canAccess("inventario", state.role) && (
+        {canAccess("inventario", user.role) && (
           <button
             className="btn primary full"
             onClick={() => {
@@ -56,11 +54,11 @@ export function AlertsModal() {
 export function PeriodModal() {
   const { closeModal } = useUi();
   return (
-    <Modal title="Jornada del prototipo" onClose={closeModal}>
+    <Modal title="Jornada" onClose={closeModal}>
       <div className="modal-body">
         <p className="muted">
-          Esta versión muestra solo los pedidos de la sesión actual. El historial por fechas estará
-          disponible cuando se conecte el backend.
+          El resumen muestra los pedidos registrados hoy (hora de Bolivia). El historial completo
+          queda guardado en la base de datos.
         </p>
         <button className="btn primary full" onClick={closeModal}>
           <CalendarDays size={16} />
@@ -71,63 +69,58 @@ export function PeriodModal() {
   );
 }
 
-export function RoleModal() {
-  const { state } = useApp();
-  const { closeModal } = useUi();
-  const changeRole = useChangeRole();
-  return (
-    <Modal title="Explorar otro perfil" onClose={closeModal}>
-      <div className="modal-body role-options">
-        {ROLES.map((r) => (
-          <button
-            className="btn secondary full"
-            key={r}
-            onClick={() => {
-              changeRole(r);
-              closeModal();
-            }}
-          >
-            {r}
-            {r === state.role && <Check size={17} />}
-          </button>
-        ))}
-        <p className="fine-print">
-          Selector de vistas simulado. No constituye un sistema de seguridad.
-        </p>
-      </div>
-    </Modal>
-  );
-}
+const helpByRole = {
+  ADMIN: [
+    ["Gestiona tu equipo.", "En Usuarios crea las cuentas del personal y asigna su cargo."],
+    [
+      "Controla costos.",
+      "En Proveedores actualiza precios de compra; Menú y recetas muestra el nuevo costo sin cambiar el precio de venta.",
+    ],
+    [
+      "Revisa los números.",
+      "Reportes muestra ventas, costos y consumo de la jornada; IA explica los riesgos detectados.",
+    ],
+  ],
+  CAJERO: [
+    [
+      "Registra un pedido.",
+      "Elige productos, modalidad y mesa. Al confirmar se descuentan recetas y envases y se crean las comandas.",
+    ],
+  ],
+  COCINA: [
+    [
+      "Prepara las comandas.",
+      "Cada comanda avanza: Pendiente → En preparación → Listo. Una comanda lista queda completada.",
+    ],
+  ],
+  BARRA: [
+    [
+      "Prepara las bebidas.",
+      "Cada comanda avanza: Pendiente → En preparación → Listo. Una comanda lista queda completada.",
+    ],
+  ],
+} as const;
 
 export function HelpModal() {
+  const user = useCurrentUser();
   const { closeModal } = useUi();
   return (
-    <Modal title="Bienvenido a El Valle" onClose={closeModal}>
+    <Modal title="Guía rápida" onClose={closeModal}>
       <div className="modal-body help-content">
-        <p>Una operación conectada, desde el primer pedido.</p>
+        <p>
+          Sesión de <b>{user.name}</b> · {roleLabel[user.role]}
+        </p>
         <ol>
-          <li>
-            <b>Registra un pedido.</b> En Punto de venta elige productos, modalidad y mesa. Al
-            confirmar se descuentan recetas y envases y se crean comandas para Cocina y Barra.
-          </li>
-          <li>
-            <b>Prepara las comandas.</b> En Cocina y Barra cada comanda avanza: Pendiente → En
-            preparación → Listo. Una comanda lista queda completada.
-          </li>
-          <li>
-            <b>Controla costos.</b> En Proveedores actualiza precios de compra; Menú y recetas
-            muestra el nuevo costo sin cambiar el precio de venta.
-          </li>
-          <li>
-            <b>Reproduce la demo.</b> “Ver demo guiada” reinicia la sesión y ejecuta el guion paso a
-            paso.
-          </li>
+          {helpByRole[user.role].map(([title, text]) => (
+            <li key={title}>
+              <b>{title}</b> {text}
+            </li>
+          ))}
         </ol>
         <div className="inline-notice">
           <Info size={22} />
           <span>
-            Prototipo sin backend: los datos son simulados y se reinician al recargar. Los insumos
-            complementarios y proveedores son ejemplos.
+            Solo ves los módulos de tu cargo. Si necesitas otro acceso, pídeselo al administrador.
           </span>
         </div>
       </div>

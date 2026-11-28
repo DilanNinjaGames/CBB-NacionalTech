@@ -9,10 +9,8 @@ import {
   History,
   Leaf,
   Package,
-  Play,
   Plus,
   ReceiptText,
-  Sparkles,
   TrendingUp,
   TriangleAlert,
   Wallet,
@@ -38,7 +36,7 @@ export function HomePage() {
   const m = useMetrics();
   const [view, setView] = useState<ChartView>("Ventas");
   const { orders, ingredients, products, purchaseHistory, role } = state;
-  const admin = role === "Administrador";
+  const admin = role === "ADMIN";
 
   const lastCostChange = purchaseHistory[0];
   const changedIngredient =
@@ -55,10 +53,6 @@ export function HomePage() {
         subtitle="Cada pedido cuenta. Cada decisión también."
         actions={
           <>
-            <button className="btn secondary" onClick={() => openModal({ name: "demo" })}>
-              <Play size={15} />
-              Ver demo guiada
-            </button>
             <button
               className="btn primary"
               disabled={!canAccess("punto-de-venta", role)}
@@ -88,7 +82,7 @@ export function HomePage() {
         </h3>
         <button className="date-filter" onClick={() => openModal({ name: "period" })}>
           <CalendarDays size={15} />
-          Hoy · jornada de demo
+          Hoy · jornada actual
           <ChevronDown size={13} />
         </button>
       </div>
@@ -199,17 +193,16 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* Acceso al módulo de IA. Solo muestra alertas calculadas, no resultados de IA. */}
+        {/* Alertas de inventario calculadas con la regla stock < mínimo. */}
         <section className="intelligence-card">
           <div className="intelligence-heading">
             <span>
-              <Sparkles size={17} />
-              EL VALLE INTELLIGENCE
+              <TriangleAlert size={17} />
+              ALERTAS DEL DÍA
             </span>
-            <span className="ai-label">BETA</span>
           </div>
           <div className="intelligence-orb">
-            <Sparkles size={24} />
+            <Package size={24} />
           </div>
           <h2>
             Anticípate.
@@ -230,16 +223,16 @@ export function HomePage() {
           <div className="ai-insight">
             <TrendingUp size={17} />
             <span>
-              Alertas calculadas con reglas,
+              Stock actual frente al mínimo
               <br />
-              <b>no con suposiciones.</b>
+              <b>de cada insumo.</b>
             </span>
           </div>
-          <button disabled={!admin} onClick={() => navigate("analisis")}>
-            Ver análisis
+          <button disabled={!admin} onClick={() => navigate("inventario")}>
+            Revisar inventario
             <ArrowUpRight size={16} />
           </button>
-          <small>Módulo de IA en rediseño. Tú decides.</small>
+          <small>Datos del inventario registrado.</small>
         </section>
       </div>
 
@@ -356,7 +349,7 @@ export function HomePage() {
           <b>Los costos cambian. Tu control, no.</b>
           <span>
             {changedIngredient
-              ? `${changedIngredient.name}: ${formatPurchasePrice(lastCostChange.before, changedIngredient.unit)} → ${formatPurchasePrice(lastCostChange.after, changedIngredient.unit)}. Costo de ${affectedRecipes} ${affectedRecipes === 1 ? "receta recalculado" : "recetas recalculados"}.`
+              ? `${changedIngredient.name}: ${lastCostChange.before === null ? "" : `${formatPurchasePrice(lastCostChange.before, changedIngredient.unit)} → `}${formatPurchasePrice(lastCostChange.after, changedIngredient.unit)}. Costo de ${affectedRecipes} ${affectedRecipes === 1 ? "receta recalculado" : "recetas recalculados"}.`
               : "Sin cambios de precio de compra en esta jornada."}{" "}
             Los precios de venta se mantienen.
           </span>

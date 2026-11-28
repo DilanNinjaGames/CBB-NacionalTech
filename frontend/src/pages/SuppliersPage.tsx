@@ -1,19 +1,41 @@
 import { useState } from "react";
-import { ArrowRight, ChevronRight, Info, Pencil, Truck } from "lucide-react";
+import { ArrowRight, ChevronRight, Info, Pencil, Phone, Plus, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { formatPurchasePrice, percent, timeOf } from "@/domain/format";
+import { dateTimeOf, formatPurchasePrice, percent } from "@/domain/format";
 import { useApp } from "@/store/AppStore";
 import { useUi } from "@/store/UiStore";
 
 export function SuppliersPage() {
   const { state } = useApp();
   const { openModal } = useUi();
-  const { suppliers, ingredients, products, purchaseHistory, role } = state;
-  const admin = role === "Administrador";
+  const { suppliers, ingredients, products, purchaseHistory } = state;
   const [selectedId, setSelectedId] = useState(suppliers[0]?.id ?? "");
   const selected = suppliers.find((s) => s.id === selectedId) ?? suppliers[0];
-  if (!selected) return null;
+
+  const heading = (
+    <SectionHeading
+      title="Buenos ingredientes, buenas cuentas."
+      subtitle="Actualiza precios de compra y conoce el impacto antes de decidir."
+      actions={
+        <button
+          className="btn primary"
+          onClick={() => openModal({ name: "supplier", supplierId: null })}
+        >
+          <Plus size={17} />
+          Nuevo proveedor
+        </button>
+      }
+    />
+  );
+  if (!selected)
+    return (
+      <>
+        {heading}
+        <EmptyState text="Aún no hay proveedores registrados." />
+      </>
+    );
 
   const supplied = ingredients.filter((i) => i.supplierId === selected.id);
   const history = purchaseHistory.filter((h) => supplied.some((i) => i.id === h.ingredientId));
@@ -21,22 +43,19 @@ export function SuppliersPage() {
 
   return (
     <>
-      <SectionHeading
-        title="Buenos ingredientes, buenas cuentas."
-        subtitle="Actualiza precios de compra y conoce el impacto antes de decidir."
-      />
+      {heading}
       <div className="supplier-feature card">
         <div className="supplier-avatar">
           <Truck size={28} />
         </div>
         <div>
-          <Badge tone="cream">
-            {selected.id} · {selected.category}
+          <Badge tone={selected.active ? "cream" : "red"}>
+            {selected.id} · {selected.active ? "Activo" : "Inactivo"}
           </Badge>
           <h2>{selected.name}</h2>
           <p>
-            {supplied.map((i) => i.name).join(" · ") || "Sin insumos asignados"} · Datos de
-            proveedor de ejemplo
+            <Phone size={12} /> {selected.phone ?? "Sin teléfono registrado"} ·{" "}
+            {supplied.map((i) => i.name).join(" · ") || "Sin insumos asignados"}
           </p>
         </div>
         <div className="supplier-prices">
@@ -44,6 +63,13 @@ export function SuppliersPage() {
           <div>
             <strong>{supplied.length}</strong>
           </div>
+          <button
+            className="btn secondary small"
+            onClick={() => openModal({ name: "supplier", supplierId: selected.id })}
+          >
+            <Pencil size={13} />
+            Editar
+          </button>
         </div>
       </div>
 
@@ -69,20 +95,21 @@ export function SuppliersPage() {
                   </b>
                   <span>
                     <strong>{formatPurchasePrice(i.cost, i.unit)}</strong>
-                    {admin && (
-                      <button
-                        className="btn secondary small"
-                        aria-label={`Actualizar precio de compra de ${i.name}`}
-                        onClick={() => openModal({ name: "purchaseCost", ingredientId: i.id })}
-                      >
-                        <Pencil size={13} />
-                        Actualizar
-                      </button>
-                    )}
+                    <button
+                      className="btn secondary small"
+                      aria-label={`Actualizar precio de compra de ${i.name}`}
+                      onClick={() => openModal({ name: "purchaseCost", ingredientId: i.id })}
+                    >
+                      <Pencil size={13} />
+                      Actualizar
+                    </button>
                   </span>
                 </div>
               );
             })}
+            {!supplied.length && (
+              <p className="muted">Este proveedor no tiene insumos asignados.</p>
+            )}
           </div>
           <p className="fine-print left">
             Los pedidos anteriores conservan el costo que tenían al momento de registro.
@@ -91,23 +118,30 @@ export function SuppliersPage() {
         <section className="card padded">
           <h2>Historial de compra · {selected.name}</h2>
           <div className="timeline">
-            {history.map((h, idx) => {
+            {history.map((h) => {
               const i = ingredients.find((x) => x.id === h.ingredientId)!;
               return (
-                <div key={`${h.ingredientId}-${h.createdAt}-${idx}`}>
+                <div key={h.id}>
                   <span />
                   <div>
                     <b>
-                      {i.name} · {timeOf(h.createdAt)}
+                      {i.name} · {h.createdAt ? dateTimeOf(h.createdAt) : h.date}
                     </b>
                     <p>
-                      {formatPurchasePrice(h.before, i.unit)} <ArrowRight size={12} />{" "}
+                      {h.before !== null && (
+                        <>
+                          {formatPurchasePrice(h.before, i.unit)} <ArrowRight size={12} />{" "}
+                        </>
+                      )}
                       {formatPurchasePrice(h.after, i.unit)}
+                      {h.note && <> · {h.note}</>}
                     </p>
-                    <Badge tone={h.after > h.before ? "amber" : "green"}>
-                      {h.after > h.before ? "+" : ""}
-                      {percent((h.after / h.before - 1) * 100)} en costo de compra
-                    </Badge>
+                    {h.before !== null && (
+                      <Badge tone={h.after > h.before ? "amber" : "green"}>
+                        {h.after > h.before ? "+" : ""}
+                        {percent((h.after / h.before - 1) * 100)} en costo de compra
+                      </Badge>
+                    )}
                   </div>
                 </div>
               );
@@ -115,16 +149,14 @@ export function SuppliersPage() {
             <div>
               <span />
               <div>
-                <b>Precios base · Datos iniciales</b>
-                <p>Valores del paquete de datos de la demo.</p>
+                <b>Precios iniciales</b>
+                <p>Costo inicial registrado de cada insumo.</p>
               </div>
             </div>
           </div>
           <div className="inline-notice">
             <Info size={19} />
-            <span>
-              El motor de recetas recalcula costos y márgenes de forma determinista, sin IA.
-            </span>
+            <span>El motor de recetas recalcula costos y márgenes de forma determinista.</span>
           </div>
         </section>
       </div>
@@ -141,8 +173,9 @@ export function SuppliersPage() {
             <thead>
               <tr>
                 <th>PROVEEDOR</th>
-                <th>RUBRO</th>
+                <th>TELÉFONO</th>
                 <th>INSUMOS</th>
+                <th>ESTADO</th>
                 <th />
               </tr>
             </thead>
@@ -153,12 +186,17 @@ export function SuppliersPage() {
                     <b>{s.name}</b>
                     <small className="cell-small">{s.id}</small>
                   </td>
-                  <td>{s.category}</td>
+                  <td>{s.phone ?? "—"}</td>
                   <td>
                     {ingredients
                       .filter((i) => i.supplierId === s.id)
                       .map((i) => i.name)
-                      .join(", ")}
+                      .join(", ") || "—"}
+                  </td>
+                  <td>
+                    <Badge tone={s.active ? "green" : "red"}>
+                      {s.active ? "Activo" : "Inactivo"}
+                    </Badge>
                   </td>
                   <td>
                     <button

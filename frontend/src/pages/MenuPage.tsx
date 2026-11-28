@@ -2,15 +2,15 @@ import { ChevronRight, History, Info } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { costOf, marginOf, marginTone } from "@/domain/calculations";
-import { money, percent, round2, timeOf } from "@/domain/format";
+import { marginTone } from "@/domain/calculations";
+import { dateTimeOf, money, percent, round2 } from "@/domain/format";
 import { useApp } from "@/store/AppStore";
 import { useUi } from "@/store/UiStore";
 
 export function MenuPage() {
   const { state } = useApp();
   const { openModal } = useUi();
-  const { products, ingredients, salePriceHistory } = state;
+  const { products, salePriceHistory } = state;
   const productName = (id: string) => products.find((p) => p.id === id)?.name ?? id;
 
   return (
@@ -43,9 +43,9 @@ export function MenuPage() {
             </thead>
             <tbody>
               {products.map((p) => {
-                const cost = costOf(p, ingredients);
+                const cost = p.currentCost;
                 const diff = round2(cost - p.baseCost);
-                const margin = marginOf(p.price, cost);
+                const margin = p.margin;
                 return (
                   <tr key={p.id}>
                     <td>
@@ -53,7 +53,9 @@ export function MenuPage() {
                         <ProductImage product={p} />
                         <div>
                           <b>{p.name}</b>
-                          <small className="cell-small">{p.category}</small>
+                          <small className="cell-small">
+                            {p.area === "cocina" ? "Cocina" : "Barra"}
+                          </small>
                         </div>
                       </div>
                     </td>
@@ -106,7 +108,7 @@ export function MenuPage() {
                   <th>ANTERIOR</th>
                   <th>NUEVO</th>
                   <th>VARIACIÓN</th>
-                  <th>HORA</th>
+                  <th>RESPONSABLE / HORA</th>
                 </tr>
               </thead>
               <tbody>
@@ -116,7 +118,9 @@ export function MenuPage() {
                     <td>Bs {money(h.before)}</td>
                     <td>Bs {money(h.after)}</td>
                     <td>{percent((h.after / h.before - 1) * 100)}</td>
-                    <td>{timeOf(h.createdAt)}</td>
+                    <td>
+                      {h.user ?? "—"} · {dateTimeOf(h.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

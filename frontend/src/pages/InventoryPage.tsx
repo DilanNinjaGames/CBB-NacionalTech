@@ -3,9 +3,8 @@ import { CheckCheck, Package, Plus, Search, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PACKAGING_ID } from "@/data/mockData";
-import { consumedBy, stockLevel } from "@/domain/calculations";
-import { formatPurchasePrice, quantity, timeOf } from "@/domain/format";
+import { stockLevel } from "@/domain/calculations";
+import { dateTimeOf, formatPurchasePrice, quantity } from "@/domain/format";
 import { useApp } from "@/store/AppStore";
 import { useMetrics } from "@/store/selectors";
 import { useUi } from "@/store/UiStore";
@@ -22,8 +21,8 @@ export function InventoryPage() {
   const { openModal } = useUi();
   const { alerts } = useMetrics();
   const [search, setSearch] = useState("");
-  const { ingredients, suppliers, movements, orders, products, role } = state;
-  const admin = role === "Administrador";
+  const { ingredients, suppliers, movements, orders, role } = state;
+  const admin = role === "ADMIN";
   const q = search.trim().toLowerCase();
   const visible = ingredients.filter((i) => `${i.name} ${i.id}`.toLowerCase().includes(q));
   const supplierName = (id: string) => suppliers.find((s) => s.id === id)?.name ?? "—";
@@ -60,7 +59,7 @@ export function InventoryPage() {
         <div>
           <CheckCheck size={23} />
           <span>
-            <b>{consumedBy(orders, PACKAGING_ID, products)}</b> envases consumidos
+            <b>{orders.reduce((s, o) => s + o.packagingUnits, 0)}</b> envases usados hoy
           </span>
         </div>
       </div>
@@ -129,7 +128,7 @@ export function InventoryPage() {
           </div>
         </div>
         {!movements.length ? (
-          <p className="muted padded">Sin movimientos manuales en esta sesión.</p>
+          <p className="muted padded">Aún no hay movimientos manuales registrados.</p>
         ) : (
           <div className="table-scroll">
             <table>
@@ -153,7 +152,7 @@ export function InventoryPage() {
                     </td>
                     <td>{m.reason}</td>
                     <td>
-                      {m.user} · {timeOf(m.createdAt)}
+                      {m.user ?? "—"} · {dateTimeOf(m.createdAt)}
                     </td>
                   </tr>
                 ))}
