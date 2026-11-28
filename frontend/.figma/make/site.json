@@ -1,0 +1,10 @@
+{
+  "description": "Gestiona ventas, cocina, inventario y costos de una silpanchería con pedidos conectados, alertas y recomendaciones inteligentes para mejorar la rentabilidad.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
