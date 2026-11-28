@@ -4,32 +4,36 @@ import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PACKAGING_ID, tables } from "@/data/mockData";
-import { canAddOne, cartTotal, cartUnits, consumption } from "@/domain/calculations";
+import { productLook, TABLES } from "@/config/presentation";
+import { canAddOne, cartTotal, cartUnits, consumption, packagingIdOf } from "@/domain/calculations";
 import { destinationLabel, money } from "@/domain/format";
 import { useApp } from "@/store/AppStore";
 import { useUi } from "@/store/UiStore";
 import type { OrderMode, ProductCategory } from "@/types/domain";
 
-type CatalogFilter = "Todos" | ProductCategory;
+type CatalogFilter = "todos" | ProductCategory;
 const filters: { id: CatalogFilter; label: string }[] = [
-  { id: "Todos", label: "Todos" },
-  { id: "Cocina", label: "Platos de la casa" },
-  { id: "Barra", label: "Bebidas" },
+  { id: "todos", label: "Todos" },
+  { id: "platos", label: "Platos de la casa" },
+  { id: "bebidas", label: "Bebidas" },
 ];
 
 export function PosPage() {
   const { state, actions } = useApp();
   const { notify } = useUi();
-  const { products, ingredients } = state;
-  const [filter, setFilter] = useState<CatalogFilter>("Todos");
+  const { products, stock } = state;
+  const packagingId = packagingIdOf(stock);
+  const [filter, setFilter] = useState<CatalogFilter>("todos");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [mode, setMode] = useState<OrderMode>("mesa");
-  const [table, setTable] = useState(tables[1]);
+  const [table, setTable] = useState(TABLES[1]);
+  const [customerName, setCustomerName] = useState("");
+  const [customerNit, setCustomerNit] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const canAdd = (productId: string) => canAddOne(cart, productId, mode, products, ingredients);
+  const canAdd = (productId: string) =>
+    canAddOne(cart, productId, mode, products, stock, packagingId);
   const setQty = (id: string, delta: number) =>
     setCart((prev) => {
       const next = Math.max(0, (prev[id] || 0) + delta);
@@ -39,28 +43,33 @@ export function PosPage() {
 
   const total = cartTotal(cart, products);
   const units = cartUnits(cart);
-  const packaging = consumption(cart, mode, products)[PACKAGING_ID] || 0;
+  const packaging = packagingId
+    ? consumption(cart, mode, products, packagingId)[packagingId] || 0
+    : 0;
+  const nitValid = customerNit === "" || /^\d{1,13}$/.test(customerNit);
   const visible = products.filter(
     (p) =>
-      (filter === "Todos" || p.category === filter) &&
+      (filter === "todos" || p.category === filter) &&
       p.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
   async function confirm() {
     setSubmitting(true);
-    const order = await actions.createOrder({
+    const receipt = await actions.createOrder({
       mode,
       table: mode === "mesa" ? table : null,
+      customerName: customerName.trim() || undefined,
+      customerNit: customerNit ? Number(customerNit) : null,
       items: cart,
     });
     setSubmitting(false);
-    if (order) {
+    if (receipt) {
       setCart({});
-      const stations = Object.keys(order.tickets)
-        .map((s) => (s === "cocina" ? "Cocina" : "Barra"))
-        .join(" y ");
+      setCustomerName("");
+      setCustomerNit("");
+      const stations = receipt.areas.map((s) => (s === "cocina" ? "Cocina" : "Barra")).join(" y ");
       notify(
-        `Pedido #${order.id} (${destinationLabel(order.mode, order.table)}) enviado a ${stations}.`,
+        `Pedido #${receipt.id} (${destinationLabel(receipt.mode, receipt.table)}) enviado a ${stations}.`,
       );
     }
   }
@@ -73,7 +82,7 @@ export function PosPage() {
         actions={
           <Badge tone="cream">
             <i className="dot" />
-            Turno abierto · Demo
+            Turno abierto
           </Badge>
         }
       />
@@ -105,22 +114,21 @@ export function PosPage() {
           </div>
           <div className="product-grid">
             {visible.map((p) => {
-              const available = canAddOne({}, p.id, mode, products, ingredients);
+              const available = canAddOne({}, p.id, mode, products, stock, packagingId);
               const addable = canAdd(p.id);
+              const look = productLook(p);
               return (
                 <article className="product-card" key={p.id}>
-                  <div className={`product-photo ${p.id}`}>
+                  <div className={`product-photo ${look.slug}`}>
                     <ProductImage product={p} large />
                     <Badge tone={available ? "green" : "red"}>
                       {available ? "Disponible" : "Agotado"}
                     </Badge>
                   </div>
                   <div className="product-info">
-                    <small>
-                      {p.category === "Cocina" ? "DE NUESTRA COCINA" : "DE NUESTRA BARRA"}
-                    </small>
+                    <small>{p.area === "cocina" ? "DE NUESTRA COCINA" : "DE NUESTRA BARRA"}</small>
                     <h3>{p.name}</h3>
-                    <p>{p.description}</p>
+                    <p>{look.description}</p>
                     <div>
                       <b>Bs {money(p.price)}</b>
                       <button
@@ -138,7 +146,13 @@ export function PosPage() {
               );
             })}
             {!visible.length && (
-              <EmptyState text="No hay productos que coincidan con la búsqueda." />
+              <EmptyState
+                text={
+                  products.length
+                    ? "No hay productos que coincidan con la búsqueda."
+                    : "No hay productos registrados en el catálogo."
+                }
+              />
             )}
           </div>
         </section>
@@ -181,11 +195,37 @@ export function PosPage() {
                 value={table}
                 onChange={(e) => setTable(e.target.value)}
               >
-                {tables.map((t) => (
+                {TABLES.map((t) => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
             </>
+          )}
+          <div className="customer-fields">
+            <label>
+              <span className="field-label">Cliente (opcional)</span>
+              <input
+                className="input"
+                maxLength={20}
+                placeholder="S/N"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+            </label>
+            <label>
+              <span className="field-label">NIT / CI (opcional)</span>
+              <input
+                className="input"
+                inputMode="numeric"
+                placeholder="0"
+                aria-invalid={!nitValid}
+                value={customerNit}
+                onChange={(e) => setCustomerNit(e.target.value.replace(/\s/g, ""))}
+              />
+            </label>
+          </div>
+          {!nitValid && (
+            <p className="field-error">El NIT/CI solo admite números (hasta 13 dígitos).</p>
           )}
 
           <div className="order-items">
@@ -234,7 +274,11 @@ export function PosPage() {
             </span>
             <strong>Bs {money(total)}</strong>
           </div>
-          <button className="btn primary full" disabled={!units || submitting} onClick={confirm}>
+          <button
+            className="btn primary full"
+            disabled={!units || submitting || !nitValid}
+            onClick={confirm}
+          >
             <Send size={17} />
             {submitting ? "Enviando..." : "Confirmar y enviar pedido"}
           </button>

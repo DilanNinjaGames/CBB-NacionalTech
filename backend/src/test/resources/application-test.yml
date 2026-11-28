@@ -1,0 +1,21 @@
+# Pruebas automáticas: base H2 en memoria en modo PostgreSQL, una por contexto.
+# Se ejecutan los mismos scripts db/schema.sql y db/seed.sql que en PostgreSQL.
+spring:
+  datasource:
+    url: jdbc:h2:mem:elvalle-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+elvalle:
+  security:
+    jwt-secret: ""
+  bootstrap-admin:
+    username: ""
+    password: ""

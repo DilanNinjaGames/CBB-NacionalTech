@@ -6,7 +6,7 @@
  * «listo» es terminal: la comanda se considera completada y no existe
  * ninguna transición de retroceso.
  */
-import type { Order, Station, TicketStatus } from "@/types/domain";
+import type { Order, TicketStatus } from "@/types/domain";
 
 export const TICKET_FLOW: TicketStatus[] = ["pendiente", "en_preparacion", "listo"];
 
@@ -33,8 +33,3 @@ export const advanceActionLabel: Partial<Record<TicketStatus, string>> = {
 /** Un pedido está activo mientras alguna de sus comandas no esté lista. */
 export const isOrderActive = (order: Order) =>
   Object.values(order.tickets).some((t) => t && !isCompleted(t.status));
-
-export const isStationActive = (order: Order, station: Station) => {
-  const t = order.tickets[station];
-  return !!t && !isCompleted(t.status);
-};

@@ -1,12 +1,21 @@
-import { ArrowUpRight, ChevronDown, CircleHelp, Play, Settings2, Utensils } from "lucide-react";
+import { ArrowUpRight, ChevronDown, CircleHelp, LogOut, Utensils } from "lucide-react";
+import { useAuth, useCurrentUser } from "@/auth/AuthContext";
 import { useNavigation } from "@/router/NavigationContext";
-import { canAccess, routes, type RouteId } from "@/router/routes";
-import { useApp } from "@/store/AppStore";
+import { canAccess, homeFor, roleLabel, routes, type RouteId } from "@/router/routes";
 import { useMetrics } from "@/store/selectors";
 import { useUi } from "@/store/UiStore";
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("") || "EV";
+
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
-  const { state } = useApp();
+  const user = useCurrentUser();
+  const { logout } = useAuth();
   const { route, navigate } = useNavigation();
   const { openModal } = useUi();
   const { activeKitchen, activeBar } = useMetrics();
@@ -17,15 +26,17 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
   };
   const counter = (id: RouteId) =>
     id === "cocina" ? activeKitchen : id === "barra" ? activeBar : 0;
+  // Solo se muestran los módulos permitidos para el cargo.
+  const visible = routes.filter((r) => canAccess(r.id, user.role));
 
   return (
     <aside className={`sidebar ${open ? "open" : ""}`}>
       <a
         className="brand"
-        href="#/inicio"
+        href={`#/${homeFor(user.role)}`}
         onClick={(e) => {
           e.preventDefault();
-          if (canAccess("inicio", state.role)) go("inicio");
+          go(homeFor(user.role));
         }}
       >
         <div className="brand-mark">
@@ -51,59 +62,43 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
       </div>
       <div className="nav-label">ESPACIO DE TRABAJO</div>
       <nav aria-label="Módulos">
-        {routes.map(({ id, title, icon: Icon }) => {
+        {visible.map(({ id, title, icon: Icon }) => {
           const count = counter(id);
           return (
             <button
               key={id}
               className={`nav-item ${route === id ? "active" : ""}`}
               aria-current={route === id ? "page" : undefined}
-              disabled={!canAccess(id, state.role)}
               onClick={() => go(id)}
             >
               <Icon size={19} strokeWidth={1.7} />
               <span>{title}</span>
-              {count > 0 ? (
-                <em aria-label={`${count} comandas activas`}>{count}</em>
-              ) : id === "analisis" ? (
-                <span className="new-tag">BETA</span>
-              ) : null}
+              {count > 0 && <em aria-label={`${count} comandas activas`}>{count}</em>}
             </button>
           );
         })}
       </nav>
       <div className="sidebar-bottom">
-        <div className="demo-card">
-          <div className="demo-card-icon">
-            <Play size={15} fill="currentColor" />
-          </div>
-          <b>Del pedido a la decisión.</b>
-          <p>
-            Descubre todo lo que conecta
-            <br />
-            tu negocio en 3 minutos.
-          </p>
-          <button onClick={() => openModal({ name: "demo" })}>
-            Explorar demo <ArrowUpRight size={15} />
-          </button>
-        </div>
         <button className="help-link" onClick={() => openModal({ name: "help" })}>
           <CircleHelp size={18} />
           Ayuda y guía rápida
           <ArrowUpRight size={14} />
         </button>
         <div className="user-profile">
-          <div className="avatar">EV</div>
+          <div className="avatar">{initials(user.name)}</div>
           <div>
-            <b>Equipo El Valle</b>
-            <small>{state.role}</small>
+            <b>{user.name}</b>
+            <small>
+              {roleLabel[user.role]} · {user.username}
+            </small>
           </div>
           <button
-            aria-label="Cambiar rol"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
             className="icon-btn"
-            onClick={() => openModal({ name: "role" })}
+            onClick={logout}
           >
-            <Settings2 size={17} />
+            <LogOut size={17} />
           </button>
         </div>
       </div>

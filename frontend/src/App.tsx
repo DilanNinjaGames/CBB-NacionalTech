@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Leaf, RotateCcw } from "lucide-react";
+import { AuthProvider, useAuth, useCurrentUser } from "@/auth/AuthContext";
+import { LoginPage } from "@/auth/LoginPage";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { Toast } from "@/components/ui/Toast";
@@ -12,6 +14,7 @@ import { PosPage } from "@/pages/PosPage";
 import { ReportsPage } from "@/pages/ReportsPage";
 import { StationPage } from "@/pages/StationPage";
 import { SuppliersPage } from "@/pages/SuppliersPage";
+import { UsersPage } from "@/pages/UsersPage";
 import { NavigationProvider } from "@/router/NavigationContext";
 import { canAccess, homeFor, type RouteId } from "@/router/routes";
 import { useHashRoute } from "@/router/useHashRoute";
@@ -38,19 +41,23 @@ function Page({ route }: { route: RouteId }) {
       return <AnalysisPage />;
     case "reportes":
       return <ReportsPage />;
+    case "usuarios":
+      return <UsersPage />;
   }
 }
 
 function Shell() {
+  const user = useCurrentUser();
   const { state, actions } = useApp();
-  const nav = useHashRoute("inicio");
+  const nav = useHashRoute(homeFor(user.role));
   const [menuOpen, setMenuOpen] = useState(false);
-  const allowed = canAccess(nav.route, state.role);
+  const allowed = canAccess(nav.route, user.role);
 
-  // Si el rol simulado no puede ver la ruta actual, se redirige a su inicio.
+  // Un cargo que no puede ver la ruta actual vuelve a su pantalla principal.
+  // (Es solo la adaptación visual: el backend rechaza igualmente la operación.)
   useEffect(() => {
-    if (!allowed) nav.navigate(homeFor(state.role), { replace: true });
-  }, [allowed, state.role, nav]);
+    if (!allowed) nav.navigate(homeFor(user.role), { replace: true });
+  }, [allowed, user.role, nav]);
 
   return (
     <NavigationProvider value={nav}>
@@ -79,8 +86,7 @@ function Shell() {
                 Hecho para el sabor de Cochabamba.
               </span>
               <span>
-                EL VALLE <span className="footer-dot">·</span> Gestión Inteligente{" "}
-                <span className="footer-dot">·</span> Prototipo con datos simulados
+                EL VALLE <span className="footer-dot">·</span> Gestión Inteligente
               </span>
             </footer>
           </main>
@@ -92,12 +98,24 @@ function Shell() {
   );
 }
 
+function Gate() {
+  const { status, user } = useAuth();
+  if (status === "checking") return <p className="muted padded">Verificando sesión…</p>;
+  if (status !== "authenticated" || !user) return <LoginPage />;
+  // key: al cambiar de usuario se descarta todo el estado del anterior.
+  return (
+    <AppProvider key={user.id}>
+      <Shell />
+    </AppProvider>
+  );
+}
+
 export default function App() {
   return (
     <UiProvider>
-      <AppProvider>
-        <Shell />
-      </AppProvider>
+      <AuthProvider>
+        <Gate />
+      </AuthProvider>
     </UiProvider>
   );
 }

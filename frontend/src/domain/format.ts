@@ -13,7 +13,14 @@ export const percent = (n: number) => `${n.toFixed(1).replace(".", ",")}%`;
 export const timeOf = (iso: string) =>
   new Date(iso).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
 
-export const nowIso = () => new Date().toISOString();
+/** Fecha corta y hora: "28/11 14:05". */
+export const dateTimeOf = (iso: string) =>
+  new Date(iso).toLocaleString("es-BO", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 /** Unidad comercial en la que se suele expresar el precio de compra. */
 export const purchaseUnit = (unit: Unit) => (unit === "g" ? "kg" : unit === "ml" ? "L" : "unid");

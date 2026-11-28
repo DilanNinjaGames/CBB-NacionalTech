@@ -24,6 +24,7 @@ export function PurchaseCostModal({ ingredientId }: { ingredientId: string }) {
   const [value, setValue] = useState(
     ingredient ? String(toPurchasePrice(ingredient.cost, ingredient.unit)) : "",
   );
+  const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   if (!ingredient) return null;
 
@@ -45,7 +46,11 @@ export function PurchaseCostModal({ ingredientId }: { ingredientId: string }) {
           e.preventDefault();
           if (!changed) return;
           setSaving(true);
-          const ok = await actions.updatePurchaseCost(ingredient.id, newCost);
+          const ok = await actions.updatePurchaseCost(
+            ingredient.id,
+            newCost,
+            note.trim() || undefined,
+          );
           setSaving(false);
           if (ok) {
             closeModal();
@@ -70,6 +75,16 @@ export function PurchaseCostModal({ ingredientId }: { ingredientId: string }) {
           <small className="muted">
             Actual: {formatPurchasePrice(ingredient.cost, ingredient.unit)}
           </small>
+        </label>
+        <label>
+          Observación (opcional)
+          <input
+            className="input"
+            maxLength={255}
+            placeholder="Ej. nueva cotización del proveedor"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
         </label>
         {affected.length > 0 ? (
           <div className="impact-list">

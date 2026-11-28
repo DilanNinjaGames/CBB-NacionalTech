@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { movementTypeLabel } from "@/domain/labels";
+import { manualMovementTypes, movementTypeLabel } from "@/domain/labels";
 import { quantity } from "@/domain/format";
 import { useApp } from "@/store/AppStore";
 import { useUi } from "@/store/UiStore";
-import type { MovementType } from "@/types/domain";
+import { useCurrentUser } from "@/auth/AuthContext";
+import type { ManualMovementType } from "@/types/domain";
 
 export function MovementModal() {
   const { state, actions } = useApp();
+  const user = useCurrentUser();
   const { closeModal, notify } = useUi();
   const [ingredientId, setIngredientId] = useState(state.ingredients[0]?.id ?? "");
-  const [type, setType] = useState<MovementType>("entrada");
+  const [type, setType] = useState<ManualMovementType>("entrada");
   const [qty, setQty] = useState("");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
@@ -28,7 +30,6 @@ export function MovementModal() {
             type,
             quantity: Number(qty),
             reason,
-            user: state.role,
           });
           setSaving(false);
           if (ok) {
@@ -56,9 +57,9 @@ export function MovementModal() {
           <select
             className="input"
             value={type}
-            onChange={(e) => setType(e.target.value as MovementType)}
+            onChange={(e) => setType(e.target.value as ManualMovementType)}
           >
-            {(Object.keys(movementTypeLabel) as MovementType[]).map((t) => (
+            {manualMovementTypes.map((t) => (
               <option key={t} value={t}>
                 {movementTypeLabel[t]}
               </option>
@@ -90,11 +91,17 @@ export function MovementModal() {
             placeholder="Ej. recepción de compra o producto dañado"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
+            maxLength={255}
             required
           />
+          {type === "merma" && (
+            <small className="muted">
+              Las mermas también quedan registradas en la tabla de mermas.
+            </small>
+          )}
         </label>
         <p className="muted">
-          Responsable: {state.role} · Fecha: {new Date().toLocaleDateString("es-BO")}
+          Responsable: {user.name} · Fecha: {new Date().toLocaleDateString("es-BO")}
         </p>
         <button className="btn primary full" disabled={saving}>
           Confirmar movimiento

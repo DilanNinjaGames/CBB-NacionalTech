@@ -1,27 +1,14 @@
 /**
- * Reglas de negocio puras (sin estado ni efectos). Se usan tanto en la UI
- * (vistas previas, validación inmediata) como en el adaptador de datos simulados.
- * El backend deberá aplicar las mismas reglas de forma autoritativa.
+ * Reglas de negocio puras para vistas previas y validación inmediata en la UI.
+ * El backend aplica las mismas reglas de forma autoritativa al registrar.
  */
-import { PACKAGING_ID } from "@/data/mockData";
-import type {
-  Ingredient,
-  Order,
-  OrderMode,
-  Product,
-  ProductCategory,
-  Station,
-} from "@/types/domain";
+import type { Ingredient, Order, OrderMode, Product, StockLevel } from "@/types/domain";
 import { round2 } from "./format";
 
-export const stationOf = (category: ProductCategory): Station =>
-  category === "Cocina" ? "cocina" : "barra";
+type HasStock = Pick<StockLevel, "id" | "name" | "stock">;
 
-export const categoryOf = (station: Station): ProductCategory =>
-  station === "cocina" ? "Cocina" : "Barra";
-
-/** Costo de receta por unidad con los precios de compra actuales. */
-export const costOf = (product: Product, ingredients: Ingredient[]) =>
+/** Costo de receta por unidad con los precios de compra indicados. */
+export const costOf = (product: Product, ingredients: Pick<Ingredient, "id" | "cost">[]) =>
   round2(
     Object.entries(product.recipe).reduce(
       (sum, [id, qty]) => sum + (ingredients.find((i) => i.id === id)?.cost ?? 0) * qty,
@@ -36,18 +23,27 @@ export const marginOf = (price: number, cost: number) =>
 export const marginTone = (margin: number) =>
   margin >= 50 ? "green" : margin >= 30 ? "amber" : "red";
 
+/** Id del insumo de envases (marcado por el backend). */
+export const packagingIdOf = (items: { id: string; packaging: boolean }[]) =>
+  items.find((i) => i.packaging)?.id ?? null;
+
 /**
  * Insumos consumidos por un conjunto de productos. Los platos para llevar
  * descuentan además un envase por unidad (las bebidas no).
  */
-export function consumption(items: Record<string, number>, mode: OrderMode, products: Product[]) {
+export function consumption(
+  items: Record<string, number>,
+  mode: OrderMode,
+  products: Product[],
+  packagingId: string | null,
+) {
   const used: Record<string, number> = {};
   for (const p of products) {
     const qty = items[p.id] || 0;
     if (!qty) continue;
     for (const [id, amount] of Object.entries(p.recipe)) used[id] = (used[id] || 0) + amount * qty;
-    if (mode === "para_llevar" && p.category === "Cocina")
-      used[PACKAGING_ID] = (used[PACKAGING_ID] || 0) + qty;
+    if (packagingId && mode === "para_llevar" && p.category === "platos")
+      used[packagingId] = (used[packagingId] || 0) + qty;
   }
   return used;
 }
@@ -57,10 +53,11 @@ export function findShortage(
   items: Record<string, number>,
   mode: OrderMode,
   products: Product[],
-  ingredients: Ingredient[],
+  stock: HasStock[],
+  packagingId: string | null,
 ) {
-  const used = consumption(items, mode, products);
-  return ingredients.find((i) => round2(used[i.id] || 0) > i.stock);
+  const used = consumption(items, mode, products, packagingId);
+  return stock.find((i) => round2(used[i.id] || 0) > i.stock);
 }
 
 /** ¿Se puede sumar una unidad más del producto al carrito sin agotar insumos? */
@@ -69,9 +66,16 @@ export const canAddOne = (
   productId: string,
   mode: OrderMode,
   products: Product[],
-  ingredients: Ingredient[],
+  stock: HasStock[],
+  packagingId: string | null,
 ) =>
-  !findShortage({ ...cart, [productId]: (cart[productId] || 0) + 1 }, mode, products, ingredients);
+  !findShortage(
+    { ...cart, [productId]: (cart[productId] || 0) + 1 },
+    mode,
+    products,
+    stock,
+    packagingId,
+  );
 
 export const cartTotal = (cart: Record<string, number>, products: Product[]) =>
   round2(products.reduce((s, p) => s + p.price * (cart[p.id] || 0), 0));
@@ -79,22 +83,12 @@ export const cartTotal = (cart: Record<string, number>, products: Product[]) =>
 export const cartUnits = (cart: Record<string, number>) =>
   Object.values(cart).reduce((a, b) => a + b, 0);
 
-export const orderItems = (order: Order) =>
-  Object.fromEntries(order.lines.map((l) => [l.productId, l.quantity])) as Record<string, number>;
-
 export const orderQty = (order: Order, productId: string) =>
   order.lines.find((l) => l.productId === productId)?.quantity ?? 0;
 
 export const orderUnits = (order: Order) => order.lines.reduce((s, l) => s + l.quantity, 0);
 
-export const orderConsumption = (order: Order, products: Product[]) =>
-  consumption(orderItems(order), order.mode, products);
+export const isLowStock = (i: Pick<Ingredient, "stock" | "min">) => i.stock < i.min;
 
-/** Consumo total de un insumo en una lista de pedidos. */
-export const consumedBy = (orders: Order[], ingredientId: string, products: Product[]) =>
-  round2(orders.reduce((s, o) => s + (orderConsumption(o, products)[ingredientId] || 0), 0));
-
-export const isLowStock = (i: Ingredient) => i.stock < i.min;
-
-export const stockLevel = (i: Ingredient) =>
+export const stockLevel = (i: Pick<Ingredient, "stock" | "min">) =>
   i.stock < i.min ? "bajo" : i.stock < i.min * 1.2 ? "cerca" : "ok";
