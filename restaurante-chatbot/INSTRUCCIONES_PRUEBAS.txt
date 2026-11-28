@@ -1,0 +1,144 @@
+═══════════════════════════════════════════════════════════════
+ INSTRUCCIONES PARA PROBAR EL CHATBOT API
+═══════════════════════════════════════════════════════════════
+
+## 📋 REQUISITOS PREVIOS
+
+1. Base de datos MySQL debe estar corriendo
+2. Tablas creadas según db/ddl/Silpancheria_DDL.sql
+3. Datos de pedidos históricos en la base de datos
+
+## 🚀 PASO 1: CONFIGURAR VARIABLES DE ENTORNO
+
+Ejecuta en tu terminal:
+
+```bash
+export DB_HOST=localhost
+export DB_USER=tu_usuario_mysql
+export DB_PASSWORD=tu_contraseña_mysql
+export DB_NAME=silpancheria_el_valle
+export DB_PORT=3306
+```
+
+Opcional (si tienes Ollama/vLLM local):
+```bash
+export LLM_BASE_URL=http://localhost:11434
+```
+
+## 🎯 PASO 2: INICIAR EL SERVIDOR
+
+Opción A - Usando el script:
+```bash
+cd /home/hp/Documentos/Programacion/Hackathones/Nacionaltech/CBB-NacionalTech/restaurante-chatbot
+./start_server.sh
+```
+
+Opción B - Manual:
+```bash
+cd /home/hp/Documentos/Programacion/Hackathones/Nacionaltech/CBB-NacionalTech/restaurante-chatbot
+source /tmp/rc_venv/bin/activate
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+El servidor iniciará en: http://localhost:8000
+
+## 📚 PASO 3: VER LA DOCUMENTACIÓN
+
+Abre en tu navegador:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## 🧪 PASO 4: PROBAR EL ENDPOINT
+
+### Prueba 1: Pronóstico por día de la semana
+
+```bash
+curl -X POST http://localhost:8000/api/v1/forecast \
+  -H "Content-Type: application/json" \
+  -d '{"weekday": "monday"}'
+```
+
+### Prueba 2: Pronóstico por fecha específica
+
+```bash
+curl -X POST http://localhost:8000/api/v1/forecast \
+  -H "Content-Type: application/json" \
+  -d '{"target_date": "2025-02-10"}'
+```
+
+### Prueba 3: Diferentes días de la semana
+
+```bash
+# Martes
+curl -X POST http://localhost:8000/api/v1/forecast \
+  -H "Content-Type: application/json" \
+  -d '{"weekday": "tuesday"}'
+
+# Viernes
+curl -X POST http://localhost:8000/api/v1/forecast \
+  -H "Content-Type: application/json" \
+  -d '{"weekday": "friday"}'
+```
+
+## 📊 ESTRUCTURA DE LA RESPUESTA
+
+```json
+{
+  "target_date": "2025-02-10",
+  "target_weekday": "Monday",
+  "history_samples_count": 4,
+  "items_forecast": [
+    {
+      "item_id": "PROD_001",
+      "name": "Salteña de Pollo",
+      "predicted_qty": 25.5,
+      "confidence_note": "exp_smoothing(n=4)"
+    }
+  ],
+  "stock_recommendations": [
+    {
+      "ingredient_name": "Harina",
+      "current_stock": 850.0,
+      "projected_need": 1200.0,
+      "suggested_order_qty": 350.0,
+      "status": "deficit"
+    }
+  ],
+  "executive_summary": "Resumen para el lunes 2025-02-10..."
+}
+```
+
+## ✅ VERIFICAR QUE TODO FUNCIONA
+
+El endpoint debe:
+1. ✅ Responder con status 200
+2. ✅ Devolver JSON con la estructura correcta
+3. ✅ Calcular predicciones basadas en históricos del mismo día de la semana
+4. ✅ Generar recomendaciones de stock (deficit/low_stock/ok)
+5. ✅ Incluir un resumen ejecutivo (LLM o fallback automático)
+
+## 🔧 SOLUCIÓN DE PROBLEMAS
+
+### Error de conexión a BD:
+```bash
+# Verificar que MySQL está corriendo
+mysql -h localhost -u tu_usuario -p
+
+# Verificar que la base de datos existe
+SHOW DATABASES LIKE 'silpancheria_el_valle';
+```
+
+### Puerto 8000 ocupado:
+```bash
+# Encontrar el proceso
+lsof -i :8000
+
+# O usar otro puerto
+uvicorn main:app --port 8001
+```
+
+### LLM no responde:
+No hay problema - el sistema usa resumen automático como fallback.
+Verás "automático" en el executive_summary.
+
+═══════════════════════════════════════════════════════════════

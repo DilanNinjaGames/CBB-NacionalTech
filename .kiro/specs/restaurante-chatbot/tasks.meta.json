@@ -1,0 +1,503 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold project structure and copy DDL": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872321323
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872357412
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872654670
+      }
+    ],
+    "2.1 Write `core/config.py` with the `Settings(BaseSettings)` class": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872322374
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872660859
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872913657
+      }
+    ],
+    "3.1 Write `db/mysql.py` with `init_pool`, `close_pool`, and `get_db`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872323218
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872919519
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873461043
+      }
+    ],
+    "4.1 Write `schemas/forecast.py` with all four schema classes": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872323587
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873472857
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873656190
+      }
+    ],
+    "5.1 Write `fetch_same_weekday_sessions()` SQL query helper inside `services/demand_forecast.py`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872324364
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873667257
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874203665
+      }
+    ],
+    "5.2 Write `predict_demand(product_series, n_sessions)` pure function": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872324795
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873669292
+      }
+    ],
+    "5.3 Write `DemandForecastService.run_forecast(target_date, db)` async method": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872325273
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874228497
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874397017
+      }
+    ],
+    "6.1 Write SQL helper functions inside `services/stock_advisor.py`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872325654
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874226588
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874398859
+      }
+    ],
+    "6.2 Write `derive_current_stock(stock_inicial, consumed, merma)` pure function": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872326172
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874230511
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874400520
+      }
+    ],
+    "6.3 Write `classify_stock_status(current_stock, projected_need, stock_minimo)` pure function": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872326574
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874231685
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874401704
+      }
+    ],
+    "6.4 Write `StockAdvisorService.compute_stock(items_forecast, db)` async method": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872326984
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874410602
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874642334
+      }
+    ],
+    "7.1 Write `build_fallback_summary(payload)` pure function": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872327955
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874411927
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874639504
+      }
+    ],
+    "7.2 Write `LLMSummaryService.summarize(forecast_payload)` async method": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872328351
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874652020
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874808208
+      }
+    ],
+    "8.1 Write `routers/forecast.py` with the `POST /forecast` route": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872328741
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874829260
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795875001636
+      }
+    ],
+    "8.2 Write `main.py` to wire the FastAPI application": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872329123
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795875008524
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795875018257
+      }
+    ],
+    "9. Checkpoint — verify the application starts cleanly": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872329516
+      },
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795875031275
+      },
+      {
+        "executionId": "9f81044d-44d5-44a1-a639-bbee4de2501e",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795876401436
+      }
+    ],
+    "10.1 Write unit tests for `predict_demand` in `tests/test_demand_forecast.py`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872329894
+      },
+      {
+        "executionId": "9f81044d-44d5-44a1-a639-bbee4de2501e",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795876417324
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877681800
+      }
+    ],
+    "10.4 Write unit tests for `classify_stock_status` and `derive_current_stock` in `tests/test_stock_advisor.py`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872330281
+      },
+      {
+        "executionId": "9f81044d-44d5-44a1-a639-bbee4de2501e",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795876423385
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877698840
+      }
+    ],
+    "10.9 Write unit tests for `LLMSummaryService` in `tests/test_llm_summary.py`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872330677
+      },
+      {
+        "executionId": "9f81044d-44d5-44a1-a639-bbee4de2501e",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795876419547
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877727153
+      }
+    ],
+    "10.12 Write unit tests for `ForecastRequest` Pydantic validation in `tests/test_schemas.py`": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872331095
+      },
+      {
+        "executionId": "9f81044d-44d5-44a1-a639-bbee4de2501e",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795876421641
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877747725
+      }
+    ],
+    "11. Checkpoint — ensure all tests pass": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872331506
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877785994
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877829256
+      }
+    ],
+    "13. Final checkpoint — ensure all tests pass": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872332384
+      },
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877855088
+      }
+    ],
+    "2. Implement configuration layer": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795872914079
+      }
+    ],
+    "3. Implement async MySQL connection pool": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873462131
+      }
+    ],
+    "4. Define Pydantic schemas": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795873659931
+      }
+    ],
+    "5. Implement DemandForecastService": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874402888
+      }
+    ],
+    "6. Implement StockAdvisorService": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874644016
+      }
+    ],
+    "7. Implement LLMSummaryService": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795874812191
+      }
+    ],
+    "8. Implement ForecastRouter and application entry point": [
+      {
+        "executionId": "f78154a0-9587-430a-a887-6783605c87fa",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795875020742
+      }
+    ],
+    "10. Write unit and property-based tests": [
+      {
+        "executionId": "63568733-6b79-4120-8fd3-043df199a211",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795877752547
+      }
+    ],
+    "10.2 Write property test — Property 1: predicted_qty always non-negative": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878076452
+      },
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878221976
+      }
+    ],
+    "10.3 Write property test — Property 6: fallback method used iff n < 4": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878230083
+      }
+    ],
+    "10.5 Write property test — Property 2: stock status is a complete exclusive partition": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878237362
+      },
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878316549
+      }
+    ],
+    "10.6 Write property test — Property 3: suggested_order_qty equals max(0, projected_need − current_stock)": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878348293
+      }
+    ],
+    "10.7 Write property test — Property 10: current_stock derivation matches formula": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878357888
+      }
+    ],
+    "10.8 Write property test — Property 11: projected_need equals weighted sum of predicted_qty × recipe_qty": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878383282
+      }
+    ],
+    "10.10 Write property test — Property 4: summarize() always returns a non-empty string": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878391139
+      },
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878475880
+      }
+    ],
+    "10.11 Write property test — Property 7: fallback summary content is complete and identifiable": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878501498
+      }
+    ],
+    "12.1 Write `tests/test_integration.py` with a `pytest` fixture that seeds the MySQL instance": [
+      {
+        "executionId": "2524f565-5ed8-4101-855e-085dab295506",
+        "chatSessionId": "sess_b78804f1-c8d2-43f8-923e-ec2243b83db2",
+        "timestamp": 1795878575787
+      }
+    ]
+  }
+}

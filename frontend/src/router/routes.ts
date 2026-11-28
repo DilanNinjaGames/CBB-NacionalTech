@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Bot,
   ChartNoAxesCombined,
   ChefHat,
   GlassWater,
@@ -22,6 +23,7 @@ export type RouteId =
   | "menu"
   | "proveedores"
   | "analisis"
+  | "prediccion"
   | "reportes"
   | "usuarios";
 
@@ -46,6 +48,7 @@ export const routes: RouteDef[] = [
   { id: "proveedores", title: "Proveedores", icon: Truck, roles: ["ADMIN"] },
   { id: "reportes", title: "Reportes", icon: ChartNoAxesCombined, roles: ["ADMIN"] },
   { id: "analisis", title: "IA", icon: Sparkles, roles: ["ADMIN"] },
+  { id: "prediccion", title: "Predicción IA", icon: Bot, roles: ["ADMIN"] },
   { id: "usuarios", title: "Usuarios", icon: UsersRound, roles: ["ADMIN"] },
 ];
 
