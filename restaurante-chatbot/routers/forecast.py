@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-import aiomysql
+import asyncpg
 from fastapi import APIRouter, Depends, HTTPException
 
-from db.mysql import get_db
+from db.postgres import get_db
 from schemas.forecast import ForecastRequest, ForecastResponse
 from services.demand_forecast import DemandForecastService
 from services.llm_summary import LLMSummaryService
@@ -49,7 +49,7 @@ def _next_weekday(weekday_name: str) -> date:
 @router.post("/forecast", response_model=ForecastResponse)
 async def create_forecast(
     request: ForecastRequest,
-    db: aiomysql.Connection = Depends(get_db),
+    db: asyncpg.Connection = Depends(get_db),
 ) -> ForecastResponse:
     """Compute weekday-based demand forecast and stock recommendations.
 

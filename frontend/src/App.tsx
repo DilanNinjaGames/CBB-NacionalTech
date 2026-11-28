@@ -15,6 +15,7 @@ import { ReportsPage } from "@/pages/ReportsPage";
 import { StationPage } from "@/pages/StationPage";
 import { SuppliersPage } from "@/pages/SuppliersPage";
 import { UsersPage } from "@/pages/UsersPage";
+import ForecastPage from "@/pages/ForecastPage";
 import { NavigationProvider } from "@/router/NavigationContext";
 import { canAccess, homeFor, type RouteId } from "@/router/routes";
 import { useHashRoute } from "@/router/useHashRoute";
@@ -39,6 +40,8 @@ function Page({ route }: { route: RouteId }) {
       return <SuppliersPage />;
     case "analisis":
       return <AnalysisPage />;
+    case "prediccion":
+      return <ForecastPage />;
     case "reportes":
       return <ReportsPage />;
     case "usuarios":
