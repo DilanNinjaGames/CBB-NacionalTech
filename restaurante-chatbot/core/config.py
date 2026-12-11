@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "llama3"
     LLM_TIMEOUT_SECONDS: float = 10.0
 
+    # CORS
+    CORS_ALLOWED_ORIGINS: str = (
+        "http://localhost:8443,http://localhost:5173,"
+        "http://127.0.0.1:8443,http://127.0.0.1:5173,http://localhost:8080"
+    )
+
     @model_validator(mode="after")
     def _validate_llm_timeout(self) -> "Settings":
         """Reset LLM_TIMEOUT_SECONDS to 10.0 if the value is non-positive.

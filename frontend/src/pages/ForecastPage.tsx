@@ -7,6 +7,7 @@
 import { AlertCircle, Calendar, TrendingUp, Package, Bot, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
+  CHATBOT_BASE_URL,
   type ForecastResponse,
   getForecast,
   checkChatbotHealth,
@@ -136,7 +137,7 @@ export default function ForecastPage() {
             <p className="text-sm text-red-700 mt-1">{error}</p>
             {!chatbotOnline && (
               <p className="text-xs text-red-600 mt-2">
-                Asegúrate de que el chatbot esté corriendo en http://localhost:8000
+                Asegúrate de que el chatbot esté corriendo en {CHATBOT_BASE_URL}
               </p>
             )}
           </div>

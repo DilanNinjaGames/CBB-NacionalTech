@@ -7,7 +7,9 @@
  * - Resumen ejecutivo con LLM
  */
 
-const CHATBOT_BASE_URL = import.meta.env.VITE_CHATBOT_BASE_URL || 'http://localhost:8000';
+export const CHATBOT_BASE_URL = (import.meta.env.VITE_CHATBOT_BASE_URL || 'http://localhost:8000')
+  .trim()
+  .replace(/\/$/, '');
 
 export interface ForecastRequest {
   /** Día de la semana específico (ej: "monday") */
@@ -77,7 +79,7 @@ export async function getForecast(request: ForecastRequest): Promise<ForecastRes
       throw error;
     }
     throw new ChatbotError(
-      'No se pudo conectar con el chatbot. Verifica que esté en ejecución en http://localhost:8000',
+      `No se pudo conectar con el chatbot. Verifica que esté en ejecución en ${CHATBOT_BASE_URL}`,
     );
   }
 }
@@ -87,7 +89,7 @@ export async function getForecast(request: ForecastRequest): Promise<ForecastRes
  */
 export async function checkChatbotHealth(): Promise<boolean> {
   try {
-    const response = await fetch(`${CHATBOT_BASE_URL}/docs`, { method: 'HEAD' });
+    const response = await fetch(`${CHATBOT_BASE_URL}/health`, { method: 'GET' });
     return response.ok;
   } catch {
     return false;
