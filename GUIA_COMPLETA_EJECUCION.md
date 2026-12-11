@@ -3,9 +3,9 @@
 ## ✅ Prerequisitos
 
 Antes de comenzar, asegúrate de tener instalado:
-- **PostgreSQL** (puerto 5432)
-- **Node.js** y npm (para el frontend)
-- **Java 17+** y Maven (para el backend)
+- **PostgreSQL 14+** (verifica el puerto activo con `pg_lsclusters`, normalmente `5432` o `5433`)
+- **Node.js 22+** y npm (para el frontend con Vite 8)
+- **Java 21+** (no hace falta instalar Maven; usa `./mvnw`)
 - **Python 3.12+** (para el chatbot)
 
 ---
@@ -67,32 +67,39 @@ CREATE TABLE
 
 ### 2.1 Configurar variables de entorno
 
+Copia `.env.example` a `backend/.env` (o exporta las variables en tu terminal):
+
 ```bash
 cd backend
+cp .env.example .env
+```
 
-# Crear .env si no existe
-cat > .env << 'ENVEOF'
+Asegúrate de configurar `DB_URL` con el puerto real de PostgreSQL (`5432` o `5433`), `DB_PASSWORD`, `DB_INIT_MODE=always`, `JWT_SECRET` (mínimo 32 caracteres) y, en el primer arranque, `BOOTSTRAP_ADMIN_*`:
+
+```env
 DB_URL=jdbc:postgresql://localhost:5432/silpancheria_el_valle
 DB_USERNAME=postgres
-DB_PASSWORD=postgres
+DB_PASSWORD=tu_password_postgres
+DB_INIT_MODE=always
+JWT_SECRET=una-frase-larga-y-secreta-de-32-caracteres-o-mas
 SERVER_PORT=8080
-CORS_ALLOWED_ORIGINS=http://localhost:5173
-ENVEOF
+CORS_ALLOWED_ORIGINS=http://localhost:8443,http://localhost:5173,http://127.0.0.1:8443,http://127.0.0.1:5173
+BOOTSTRAP_ADMIN_USERNAME=admin
+BOOTSTRAP_ADMIN_EMAIL=admin@elvalle.bo
+BOOTSTRAP_ADMIN_PASSWORD=UnaClaveSegura123
 ```
 
 ### 2.2 Compilar y ejecutar el backend
 
 ```bash
 # En una terminal dedicada (Terminal 1)
-cd /home/hp/Documentos/Programacion/Hackathones/Nacionaltech/CBB-NacionalTech/backend
-
-./mvnw clean install
+cd backend
 ./mvnw spring-boot:run
 ```
 
 Espera a ver:
 ```
-Started ElValleBackendApplication in X seconds
+Started ElValleApplication in X seconds
 ```
 
 El backend estará en: **http://localhost:8080**
@@ -101,21 +108,23 @@ El backend estará en: **http://localhost:8080**
 
 ## 📋 PASO 3: Configurar el Chatbot (Python/FastAPI)
 
-### 3.1 El .env ya está configurado
+### 3.1 Configurar `.env` y entorno virtual
 
-El archivo `.env` ya tiene la configuración correcta para PostgreSQL.
+Verifica en `restaurante-chatbot/.env` que `DB_PORT` y `DB_PASSWORD` coincidan con tu PostgreSQL.
 
 ### 3.2 Iniciar el chatbot
 
 ```bash
 # En una terminal dedicada (Terminal 2)
-cd /home/hp/Documentos/Programacion/Hackathones/Nacionaltech/CBB-NacionalTech/restaurante-chatbot
+cd restaurante-chatbot
 
-# Activar entorno virtual
-source /tmp/rc_venv/bin/activate
+# Crear entorno virtual si no existe (en la raíz del repo o aquí)
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
 # Iniciar el servidor
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+./start_server.sh
 ```
 
 Espera a ver:
@@ -128,46 +137,39 @@ El chatbot estará en: **http://localhost:8000**
 
 Verifica que funciona:
 ```bash
-curl http://localhost:8000/docs
+curl http://localhost:8000/health
 ```
 
 ---
 
 ## 📋 PASO 4: Configurar el Frontend (React/Vite)
 
-### 4.1 El .env ya está configurado
+### 4.1 Variables de entorno (opcional)
 
-El archivo `frontend/.env` ya tiene:
-```
+Por defecto el frontend apunta a `http://localhost:8080` y `http://localhost:8000`. Si necesitas cambiarlas, copia `frontend/.env.example` a `frontend/.env`:
+
+```env
 VITE_API_BASE_URL=http://localhost:8080
 VITE_CHATBOT_BASE_URL=http://localhost:8000
 ```
 
-### 4.2 Instalar dependencias
-
-```bash
-cd /home/hp/Documentos/Programacion/Hackathones/Nacionaltech/CBB-NacionalTech/frontend
-
-npm install
-```
-
-### 4.3 Iniciar el frontend
+### 4.2 Instalar dependencias e iniciar (Node 22+)
 
 ```bash
 # En una terminal dedicada (Terminal 3)
-cd /home/hp/Documentos/Programacion/Hackathones/Nacionaltech/CBB-NacionalTech/frontend
-
+cd frontend
+npm install
 npm run dev
 ```
 
 Espera a ver:
 ```
-  VITE vX.X.X  ready in XXX ms
+  VITE v8.x.x  ready in XXX ms
 
-  ➜  Local:   http://localhost:5173/
+  ➜  Local:   http://localhost:8443/
 ```
 
-El frontend estará en: **http://localhost:5173**
+El frontend estará en: **http://localhost:8443** (o usa `PORT=5173 npm run dev` para abrirlo en `http://localhost:5173`).
 
 ---
 
@@ -175,33 +177,16 @@ El frontend estará en: **http://localhost:5173**
 
 ### 5.1 Abrir el navegador
 
-Abre **http://localhost:5173**
+Abre **http://localhost:8443**
 
-### 5.2 Crear usuario administrador (primera vez)
+### 5.2 Usuario administrador inicial
 
-Si es la primera vez que ejecutas el backend, necesitas crear un usuario admin.
-
-Opción A - Usar el bootstrap admin (configurar en backend .env):
-```bash
-BOOTSTRAP_ADMIN_USERNAME=admin
-BOOTSTRAP_ADMIN_PASSWORD=admin123
-BOOTSTRAP_ADMIN_EMAIL=admin@elvalle.com
-BOOTSTRAP_ADMIN_NAME=Administrador
-```
-
-Opción B - Crear desde psql:
-```bash
-psql -U postgres -d silpancheria_el_valle
-
-INSERT INTO usuarios (nombre, username, email, password_hash, rol, activo)
-VALUES ('Administrador', 'admin', 'admin@elvalle.com', 
-        '$2a$10$dummyhash', 'ADMIN', TRUE);
-```
+El primer usuario `ADMIN` lo crea automáticamente `AdminBootstrap` al arrancar el backend si no existe ninguno activo y están definidas `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` (puedes quitar `BOOTSTRAP_ADMIN_PASSWORD` tras el primer inicio).
 
 ### 5.3 Iniciar sesión
 
 - Username: `admin`
-- Password: (el que configuraste)
+- Password: la que configuraste en `BOOTSTRAP_ADMIN_PASSWORD`
 
 ### 5.4 Acceder al Chatbot IA
 
@@ -220,24 +205,25 @@ VALUES ('Administrador', 'admin', 'admin@elvalle.com',
 ### 6.1 Verificar Backend
 
 ```bash
-curl http://localhost:8080/actuator/health
+curl http://localhost:8080/api/health
 ```
 
-Debería responder: `{"status":"UP"}`
+Debería responder: `{"status":"ok"}`
 
 ### 6.2 Verificar Chatbot
 
 ```bash
+curl http://localhost:8000/health
 curl -X POST http://localhost:8000/api/v1/forecast \
   -H "Content-Type: application/json" \
   -d '{"weekday": "monday"}'
 ```
 
-Debería responder con JSON de predicción.
+Debería responder `{"status":"ok"}` y el JSON de predicción.
 
 ### 6.3 Verificar Frontend
 
-Abre http://localhost:5173 y verifica que carga la interfaz.
+Abre http://localhost:8443 y verifica que carga la pantalla de inicio de sesión.
 
 ---
 

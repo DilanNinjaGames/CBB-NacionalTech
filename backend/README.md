@@ -59,8 +59,7 @@ Pruebas automáticas (no necesitan PostgreSQL; usan H2 en modo PostgreSQL con lo
 
 ## Variables de entorno
 
-Ningún secreto está en el repositorio. Spring Boot no lee archivos `.env`: define las variables
-en la terminal o en la configuración de ejecución del IDE.
+Ningún secreto está en el repositorio. Puedes copiar `.env.example` a `backend/.env` (ignorado por Git) o definir las variables en la terminal o en el IDE (las variables de entorno tienen prioridad).
 
 | Variable | Por defecto | Uso |
 | --- | --- | --- |

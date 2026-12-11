@@ -112,8 +112,24 @@ _RECIPES_SQL = """
     WHERE  producto_id = ANY($1::varchar[])
 """
 
+_HAS_STOCK_ACTUAL_SQL = """
+    SELECT EXISTS (
+        SELECT 1
+        FROM   information_schema.columns
+        WHERE  table_schema = current_schema()
+          AND  table_name = 'insumo'
+          AND  column_name = 'stock_actual'
+    )
+"""
+
 _INSUMOS_SQL = """
     SELECT insumo_id, nombre, stock_inicial, stock_minimo
+    FROM   insumo
+    WHERE  insumo_id = ANY($1::varchar[])
+"""
+
+_INSUMOS_WITH_ACTUAL_SQL = """
+    SELECT insumo_id, nombre, stock_inicial, stock_minimo, stock_actual
     FROM   insumo
     WHERE  insumo_id = ANY($1::varchar[])
 """
@@ -191,17 +207,25 @@ class StockAdvisorService:
 
         ingredient_ids = list(projected_needs.keys())
 
-        # Fetch ingredient data
-        insumo_rows = await conn.fetch(_INSUMOS_SQL, ingredient_ids)
+        # Fetch ingredient data (use stock_actual from backend schema when available)
+        has_stock_actual = bool(await conn.fetchval(_HAS_STOCK_ACTUAL_SQL))
+        insumo_rows = await conn.fetch(
+            _INSUMOS_WITH_ACTUAL_SQL if has_stock_actual else _INSUMOS_SQL,
+            ingredient_ids,
+        )
         insumos_map = {row["insumo_id"]: dict(row) for row in insumo_rows}
 
-        # Fetch total consumed
-        consumed_rows = await conn.fetch(_TOTAL_CONSUMED_SQL, ingredient_ids)
-        consumed_map = {row["insumo_id"]: float(row["total_consumed"]) for row in consumed_rows}
+        consumed_map: dict[str, float] = {}
+        merma_map: dict[str, float] = {}
+        needs_derived_stock = any(
+            row.get("stock_actual") is None for row in insumos_map.values()
+        )
+        if needs_derived_stock:
+            consumed_rows = await conn.fetch(_TOTAL_CONSUMED_SQL, ingredient_ids)
+            consumed_map = {row["insumo_id"]: float(row["total_consumed"]) for row in consumed_rows}
 
-        # Fetch total mermas
-        merma_rows = await conn.fetch(_TOTAL_MERMAS_SQL, ingredient_ids)
-        merma_map = {row["insumo_id"]: float(row["total_merma"]) for row in merma_rows}
+            merma_rows = await conn.fetch(_TOTAL_MERMAS_SQL, ingredient_ids)
+            merma_map = {row["insumo_id"]: float(row["total_merma"]) for row in merma_rows}
 
         # Generate recommendations
         recommendations: list[StockRecommendation] = []
@@ -210,12 +234,14 @@ class StockAdvisorService:
             if not insumo:
                 continue
 
-            stock_inicial = float(insumo["stock_inicial"])
             stock_minimo = float(insumo["stock_minimo"])
-            consumed = consumed_map.get(insumo_id, 0.0)
-            merma = merma_map.get(insumo_id, 0.0)
-
-            current_stock = derive_current_stock(stock_inicial, consumed, merma)
+            if insumo.get("stock_actual") is not None:
+                current_stock = float(insumo["stock_actual"])
+            else:
+                stock_inicial = float(insumo["stock_inicial"])
+                consumed = consumed_map.get(insumo_id, 0.0)
+                merma = merma_map.get(insumo_id, 0.0)
+                current_stock = derive_current_stock(stock_inicial, consumed, merma)
 
             rec = classify_stock_status(
                 ingredient_name=insumo["nombre"],

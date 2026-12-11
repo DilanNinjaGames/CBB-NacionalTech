@@ -42,7 +42,7 @@ _SAME_WEEKDAY_SQL = """
     FROM   pedidos p
     JOIN   detalle_pedido dp ON dp.pedido_id  = p.pedido_id
     JOIN   productos      pr ON pr.producto_id = dp.producto_id
-    WHERE  p.estado = 'ENTREGADO'
+    WHERE  p.estado IN ('ENTREGADO', 'LISTO')
       AND  EXTRACT(DOW FROM p.fecha_hora) = $1
     GROUP  BY session_date, dp.producto_id, pr.nombre
     ORDER  BY session_date ASC

@@ -11,6 +11,9 @@ server:
 spring:
   application:
     name: el-valle-backend
+  config:
+    # Carga .env local si existe (sin fallar si falta; las variables de entorno tienen prioridad).
+    import: optional:file:.env[.properties],optional:file:backend/.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/silpancheria_el_valle}
     username: ${DB_USERNAME:postgres}
@@ -39,7 +42,7 @@ elvalle:
   # Insumo que se descuenta por cada plato para llevar (envases desechables).
   packaging-ingredient-id: INS-04
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8443,http://localhost:5173}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8443,http://localhost:5173,http://127.0.0.1:8443,http://127.0.0.1:5173}
   security:
     # Mínimo 32 caracteres. Si se omite, se genera una clave temporal al iniciar.
     jwt-secret: ${JWT_SECRET:}
